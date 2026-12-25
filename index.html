@@ -756,4 +756,110 @@ setTimeout(sync,80);
   }
   applyPalette(ls('bw_v18')||'dark');
 })();
+</script>
+<style id="mn-v300-music-polish-css">
+.att-tg.att-audio,.att-tg.tg-mus-host,#att-list .att-audio,#att-list .tg-mus-host{padding:4px 0!important}
+.tg-mus-card{
+  min-height:82px!important;height:82px!important;width:100%!important;max-width:360px!important;
+  gap:12px!important;padding:8px 10px!important;border-radius:18px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.32)!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important
+}
+.tg-mus-play{
+  width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;
+  flex:0 0 64px!important;border-radius:14px!important;overflow:hidden!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.38)!important
+}
+.tg-mus-play img.tg-mus-art{width:64px!important;height:64px!important;object-fit:cover!important;border-radius:14px!important}
+.tg-mus-play .tg-mus-scrim{border-radius:14px!important}
+.tg-mus-meta{gap:5px!important}
+.tg-mus-top{gap:8px!important}
+.tg-mus-title{font-size:14px!important;font-weight:700!important}
+.tg-mus-more{
+  flex:0 0 32px!important;width:32px!important;height:32px!important;margin:0!important;
+  border-radius:10px!important;border:1px solid rgba(255,255,255,.10)!important;
+  background:rgba(255,255,255,.075)!important;color:rgba(255,255,255,.92)!important
+}
+.tg-mus-more svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important}
+.tg-mus-more:active{transform:scale(.92)!important;background:rgba(255,255,255,.14)!important}
+.tg-mus-menu,.tg-mus-menu.tg-ic-menu{
+  right:8px!important;top:48px!important;border-radius:14px!important;padding:7px!important;
+  gap:6px!important;background:rgba(18,20,27,.98)!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 18px 38px rgba(0,0,0,.72)!important
+}
+.tg-mus-menu.tg-ic-menu button{
+  width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+  border-radius:11px!important;background:rgba(255,255,255,.075)!important
+}
+.tg-mus-menu.tg-ic-menu button svg{width:18px!important;height:18px!important}
+.tg-mus-menu.tg-ic-menu button.on{background:rgba(82,168,255,.22)!important;color:#8bc5ff!important}
+.tg-mus-bar{height:10px!important;align-items:center!important}
+.tg-mus-track{height:3px!important}
+.tg-mus-fill{background:linear-gradient(90deg,#72b7ff,#a7d2ff)!important}
+.tg-mus-fill::after{width:9px!important;height:9px!important}
+</style>
+<script id="mn-v300-music-polish-js">
+(function(){
+  const bubble='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.8 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><circle cx="9" cy="9.7" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.7" r=".9" fill="currentColor" stroke="none"/></svg>';
+  const prevSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M19 6l-8 6 8 6z"/></svg>';
+  const nextSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M5 6l8 6-8 6z"/></svg>';
+  function enhance(card){
+    if(!card||card.dataset.mnMusicPolish)return;
+    card.dataset.mnMusicPolish='1';
+    const more=card.querySelector('.tg-mus-more');
+    if(more)more.innerHTML=bubble;
+    const menu=card.querySelector('.tg-mus-menu');
+    if(!menu)return;
+    const make=(label,svg,fn)=>{
+      if(menu.querySelector('[aria-label="'+label+'"]'))return;
+      const b=document.createElement('button');
+      b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=svg;
+      b.onclick=e=>{e.stopPropagation();menu.hidden=true;fn();};
+      menu.insertBefore(b,menu.firstChild);
+    };
+    make('Previous',prevSvg,()=>{if(typeof window.__mnPlayMusicOffset==='function')window.__mnPlayMusicOffset(-1);});
+    make('Next',nextSvg,()=>{if(typeof window.__mnPlayMusicOffset==='function')window.__mnPlayMusicOffset(1);});
+  }
+  function enhanceAll(){document.querySelectorAll('.tg-mus-card').forEach(enhance);}
+  new MutationObserver(enhanceAll).observe(document.body,{childList:true,subtree:true});
+  setTimeout(enhanceAll,40);setInterval(enhanceAll,700);
+
+  window.__mnMusicQueue=()=>{
+    if(typeof curAtts!=='undefined'&&Array.isArray(curAtts))return curAtts.filter(m=>m&&m.type==='mus');
+    return [];
+  };
+  window.__mnCurrentMusicIndex=()=>{
+    const q=window.__mnMusicQueue();
+    if(!mus||!mus.src)return -1;
+    return q.findIndex(m=>{
+      const u=typeof attUrlCache!=='undefined'?attUrlCache.get(m.id):null;
+      return u&&mus.src===u;
+    });
+  };
+  window.__mnPlayMusicOffset=async delta=>{
+    const q=window.__mnMusicQueue();if(!q.length)return;
+    let i=window.__mnCurrentMusicIndex();
+    i=i<0?0:i+delta;
+    if(i<0)i=q.length-1;if(i>=q.length)i=0;
+    const m=q[i];let u='';
+    try{if(typeof getAttUrl==='function')u=await getAttUrl(m)}catch(_){}
+    if(!u||typeof window.__mnPlayUrlInProfile!=='function')return;
+    window.__mnPlayUrlInProfile(u,(m.name||'Audio').replace(/\.[^/.]+$/,''));
+  };
+  const originalBridge=window.__mnPlayUrlInProfile;
+  if(typeof originalBridge==='function'){
+    window.__mnPlayUrlInProfile=function(srcUrl,label){
+      originalBridge(srcUrl,label);
+      if(!mus)return;
+      mus.loop=false;
+      mus.onended=()=>{setTimeout(()=>{if(typeof window.__mnPlayMusicOffset==='function')window.__mnPlayMusicOffset(1);},120);};
+    };
+  }
+  if(mus&&typeof mus.loop==='boolean')mus.loop=false;
+})();
+</script>
+<script>
 </script></body></html>
