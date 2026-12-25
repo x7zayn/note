@@ -862,4 +862,178 @@ setTimeout(sync,80);
 })();
 </script>
 <script>
-</script></body></html>
+</script>
+<style id="mn-v300-final-premium-ui">
+/* Transparent music presentation: no card, folder, or player background. */
+.att-tg.att-audio,.att-tg.tg-mus-host,#att-list .att-audio,#att-list .tg-mus-host{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;outline:0!important;backdrop-filter:none!important
+}
+.tg-mus-card{
+  min-height:68px!important;height:auto!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+.tg-mus-play{width:58px!important;height:58px!important;min-width:58px!important;border-radius:50%!important}
+.tg-mus-play img.tg-mus-art{border-radius:50%!important}
+.tg-mus-play .tg-mus-scrim{border-radius:50%!important}
+.tg-mus-meta{justify-content:center!important}
+.tg-mus-title{font-size:15px!important;letter-spacing:.01em!important}
+.tg-mus-sub{font-size:11px!important}
+
+/* Compact vertical settings rail for music actions. */
+.tg-mus-menu,.tg-mus-menu.tg-ic-menu{
+  position:absolute!important;right:-2px!important;top:44px!important;width:46px!important;
+  min-width:46px!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  padding:5px!important;border-radius:16px!important;gap:4px!important;
+  background:rgba(18,18,22,.92)!important;border:1px solid rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important
+}
+.tg-mus-menu.tg-ic-menu button{
+  width:36px!important;height:36px!important;min-width:36px!important;border-radius:12px!important
+}
+.tg-mus-menu.tg-ic-menu button svg{width:17px!important;height:17px!important}
+.tg-mus-menu[hidden]{display:none!important}
+
+.mn-music-notification{
+  position:fixed!important;left:50%!important;bottom:calc(66px + env(safe-area-inset-bottom,0))!important;
+  width:min(390px,calc(100vw - 28px))!important;height:72px!important;z-index:2147483000!important;
+  transform:translate(-50%,140%) scale(.98)!important;transition:.32s cubic-bezier(.22,1,.36,1)!important;
+  display:flex!important;align-items:center!important;gap:11px!important;padding:8px 10px!important;
+  border:1px solid rgba(255,255,255,.14)!important;border-radius:22px!important;
+  background:rgba(28,28,32,.58)!important;backdrop-filter:blur(22px) saturate(1.25)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.25)!important;box-shadow:0 16px 44px rgba(0,0,0,.48)!important
+}
+.mn-music-notification.show{transform:translate(-50%,0) scale(1)!important}
+.mn-mn-art{width:54px!important;height:54px!important;border-radius:16px!important;object-fit:cover!important}
+.mn-mn-meta{min-width:0!important;flex:1!important}
+.mn-mn-title{font-size:13px!important;font-weight:760!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.mn-mn-time{margin-top:5px!important;font-size:10px!important;opacity:.64!important;font-variant-numeric:tabular-nums!important}
+.mn-mn-play{width:38px!important;height:38px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.08)!important;color:white!important}
+
+.mn-lyrics-veil{
+  position:fixed!important;inset:0!important;z-index:2147482900!important;pointer-events:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:linear-gradient(180deg,transparent 22%,rgba(0,0,0,.58) 100%)!important
+}
+.mn-lyrics-veil[hidden]{display:none!important}
+.mn-lyrics-text{
+  max-width:82vw!important;text-align:center!important;padding:14px 18px!important;
+  border-radius:18px!important;color:#fff!important;font-size:clamp(20px,6vw,34px)!important;
+  font-weight:760!important;line-height:1.28!important;letter-spacing:-.02em!important;
+  text-shadow:0 4px 18px rgba(0,0,0,.92)!important;
+  background:rgba(0,0,0,.18)!important;backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;transition:opacity .24s ease,transform .24s ease!important
+}
+
+#mn-media-upload-pop{
+  position:fixed!important;z-index:2147483100!important;right:14px!important;bottom:calc(88px + env(safe-area-inset-bottom,0))!important;
+  display:flex!important;gap:8px!important;padding:8px!important;border-radius:18px!important;
+  background:rgba(24,24,28,.76)!important;border:1px solid rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.48)!important
+}
+#mn-media-upload-pop[hidden]{display:none!important}
+#mn-media-upload-pop button{width:48px!important;height:48px!important;border-radius:14px!important;border:0!important;background:rgba(255,255,255,.08)!important;color:white!important}
+</style>
+<script id="mn-v301-final-music-ui">
+(function(){
+  const $=id=>document.getElementById(id);
+  const makeSvg=(p)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+
+  // Glass mini-player shown whenever audio continues outside the music card.
+  let notification=$('mn-music-notification');
+  if(!notification){
+    notification=document.createElement('div');
+    notification.id='mn-music-notification';
+    notification.className='mn-music-notification';
+    notification.innerHTML='<img class="mn-mn-art" alt=""><div class="mn-mn-meta"><div class="mn-mn-title">Music</div><div class="mn-mn-time">0:00</div></div><button class="mn-mn-play" type="button" aria-label="Play or pause"></button>';
+    document.body.appendChild(notification);
+  }
+  let lyrics=$('mn-lyrics-veil');
+  if(!lyrics){
+    lyrics=document.createElement('div');
+    lyrics.id='mn-lyrics-veil';
+    lyrics.className='mn-lyrics-veil';
+    lyrics.hidden=true;
+    lyrics.innerHTML='<div class="mn-mn-lyrics-wrap"><div class="mn-lyrics-text"></div></div>';
+    document.body.appendChild(lyrics);
+  }
+
+  function formatTime(s){if(!Number.isFinite(s)||s<0)return '0:00';const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+String(sec).padStart(2,'0');}
+  function activeTitle(){const card=document.querySelector('.tg-mus-card.playing');return card?.querySelector('.tg-mus-title')?.textContent||musName||'Music';}
+  function syncNotification(){
+    if(typeof mus==='undefined'||!mus)return;
+    const outside=!$('editor-screen')||$('editor-screen').hidden;
+    notification.classList.toggle('show',outside&&!!mus.src&&!mus.paused);
+    notification.querySelector('.mn-mn-title').textContent=activeTitle();
+    notification.querySelector('.mn-mn-time').textContent=formatTime(mus.currentTime)+' / '+formatTime(mus.duration);
+    const art=document.querySelector('.tg-mus-card.playing .tg-mus-art');
+    const img=notification.querySelector('.mn-mn-art');
+    if(art&&art.src){img.src=art.src;img.hidden=false}else{img.hidden=true}
+    notification.querySelector('.mn-mn-play').innerHTML=mus.paused?makeSvg('<path d="M8 5v14l11-7z"/>'):makeSvg('<rect x="7" y="5" width="3" height="14" rx="1"/><rect x="14" y="5" width="3" height="14" rx="1"/>');
+  }
+  notification.querySelector('.mn-mn-play').onclick=()=>{if(typeof mus==='undefined'||!mus)return;if(mus.paused&&typeof mplay==='function')mplay();else mus.pause();};
+  setInterval(syncNotification,500);
+
+  // Vertical music settings: Lyrics, Shuffle, Repeat.
+  function enhanceCard(card){
+    if(!card||card.dataset.mnV301)return;
+    card.dataset.mnV301='1';
+    const menu=card.querySelector('.tg-mus-menu');
+    const more=card.querySelector('.tg-mus-more');
+    if(!menu||!more)return;
+    const mk=(label,svg,cls,fn)=>{
+      if(menu.querySelector('[data-mn-v301="'+label+'"]'))return;
+      const b=document.createElement('button');
+      b.type='button';b.dataset.mnV301=label;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=svg;
+      b.className=cls||'';b.onclick=e=>{e.stopPropagation();menu.hidden=true;fn(b);};
+      menu.appendChild(b);
+    };
+    mk('Lyrics',makeSvg('<path d="M4 5h16v10H9l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'),'',function(){
+      lyrics.hidden=!lyrics.hidden;
+      if(!lyrics.hidden){lyrics.querySelector('.mn-lyrics-text').textContent='♪ '+activeTitle()+' ♪';}
+    });
+    mk('Shuffle',makeSvg('<path d="M16 3h5v5M4 20l6-6M21 16v5h-5M15 15l6 6M4 4l17 16"/>'),'',function(b){b.classList.toggle('on');window.__mnShuffle=b.classList.contains('on');if(window.__mnShuffle&&typeof window.__mnPlayMusicOffset==='function')toast('Shuffle on');});
+    mk('Repeat',makeSvg('<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>'),'',function(b){
+      b.classList.toggle('on');
+      if(typeof mus==='object')mus.loop=b.classList.contains('on');
+      toast(mus?.loop?'Repeat on':'Repeat off');
+    });
+  }
+  function enhanceAll(){document.querySelectorAll('.tg-mus-card').forEach(enhanceCard)}
+  new MutationObserver(enhanceAll).observe(document.body,{childList:true,subtree:true});
+  enhanceAll();
+  setInterval(enhanceAll,900);
+
+  // Lyrics dismiss.
+  lyrics.addEventListener('pointerdown',()=>{lyrics.hidden=true});
+
+  // Link button: first tap reveals Music/Voice; second tap opens content upload.
+  let pop=$('mn-media-upload-pop');
+  if(!pop){
+    pop=document.createElement('div');
+    pop.id='mn-media-upload-pop';
+    pop.hidden=true;
+    pop.innerHTML='<button type="button" data-mn-upload="music" aria-label="Upload music">'+makeSvg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>')+'</button><button type="button" data-mn-upload="voice" aria-label="Upload voice">'+makeSvg('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>')+'</button>';
+    document.body.appendChild(pop);
+  }
+  pop.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('[data-mn-upload]');
+    if(!b)return;
+    pop.hidden=true;
+    if(b.dataset.mnUpload==='music') $('mn-audio-multi-inp')?.click()||$('att-mus')?.click();
+    else $('att-vm')?.click();
+  });
+  const link=$('pop-url');
+  if(link){
+    link.addEventListener('click',()=>{pop.hidden=false},{passive:true});
+    link.addEventListener('dblclick',e=>{
+      e.preventDefault();e.stopPropagation();pop.hidden=true;
+      if(typeof toggleAttachPop==='function')toggleAttachPop();
+      else $('attach-pop')?.classList.add('open');
+    });
+  }
+})();
+</script>
+</body></html>
