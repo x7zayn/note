@@ -1,10 +1,12 @@
-const CACHE_NAME = "maya-note-v3";
+const CACHE_NAME = "maya-note-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./icon-96.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./notification-icon.png",
   "./paperclip_icon_github.png"
 ];
 
