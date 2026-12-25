@@ -1,4 +1,4 @@
-const CACHE_NAME = "maya-note-v4";
+const CACHE_NAME = "maya-note-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
